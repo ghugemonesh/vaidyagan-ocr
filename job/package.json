@@ -1,0 +1,12 @@
+{
+  "name": "vaidyagan-samhita-job",
+  "private": true,
+  "type": "module",
+  "description": "GitHub Actions OCR job: PDF -> Gemini OCR -> verses + topic blogs -> Firebase Firestore",
+  "scripts": {
+    "start": "node ocr.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

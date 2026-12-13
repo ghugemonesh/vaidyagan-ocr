@@ -1,0 +1,55 @@
+name: Samhita OCR (PDF → verses + topic blogs → Firebase)
+
+on:
+  workflow_dispatch:
+    inputs:
+      book_name:
+        description: 'Book name (used when pdf_url is provided)'
+        required: false
+      pdf_url:
+        description: 'Direct PDF URL — leave empty to process PDFs committed to job/books/'
+        required: false
+      language:
+        description: 'Language of the book'
+        required: false
+        default: 'Sanskrit'
+      mode:
+        description: 'What to generate'
+        required: false
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - verses
+          - topics
+  push:
+    paths:
+      - 'job/books/**/*.pdf'
+
+jobs:
+  ocr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: job
+        run: npm install
+
+      - name: Run OCR
+        working-directory: job
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          BOOK_NAME: ${{ inputs.book_name }}
+          PDF_URL: ${{ inputs.pdf_url }}
+          LANGUAGE: ${{ inputs.language }}
+          MODE: ${{ inputs.mode }}
+        run: node ocr.mjs
