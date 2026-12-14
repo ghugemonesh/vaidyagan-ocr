@@ -56,3 +56,9 @@ jobs:
           LANGUAGE: ${{ inputs.language }}
           MODE: ${{ inputs.mode }}
         run: node ocr.mjs
+
+      - name: Link terms (auto-hyperlink after new blogs)
+        working-directory: job
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node link-terms.mjs
